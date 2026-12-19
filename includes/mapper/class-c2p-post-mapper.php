@@ -472,11 +472,26 @@ abstract class C2P_Post_Mapper extends C2P_Post_Mapper_Admin {
 	private function process_file_meta_field( $post_id, $form_field, $post_field, $cf7_form_data, $submission ) {
 		$files = array();
 		$cf7_files = $submission->uploaded_files();
-		if(  isset( $cf7_form_data[ $form_field ] ) && ! empty( $cf7_form_data[ $form_field ] )  && isset( $cf7_files[$form_field] ) ){
-			$files = $cf7_files[$form_field];
+		if(  isset( $cf7_form_data[ $form_field ] ) && 
+		!empty( $cf7_form_data[ $form_field ] ) ) {
+			if( isset( $cf7_files[$form_field]) ){
+				$files = $cf7_files[$form_field];
+			}else{
+				$files = $cf7_form_data[ $form_field ];
+			}
 		}
+		$generate_metadata = false;
+		/**
+		 * Filer to control metadata creation & image sizes for mapped file fields.
+		 * @var boolean $generate_metadata false by default
+		 * @var string $form_field file field from the form
+		 * @var array $data submitted form data
+		 */
+		$generate_metadata = apply_filters('c2p_upload_image_genetate_metadata', $generate_metadata, $form_field, $cf7_form_data);
+		$files = $this->expand_file_arrays($files);
+		$file_url = '';
+		delete_post_meta($post_id, $post_field); //remove any previously stored files in case of update.
 
-		$file_url = array();
 		foreach ( $files as $path ) {
 			if ( ! file_exists( $path ) ) {
 				continue;
@@ -487,7 +502,7 @@ abstract class C2P_Post_Mapper extends C2P_Post_Mapper_Admin {
 				'name'     => $filename,
 				'tmp_name' => $path,
 			);
-			$attachment_id = $this->save_file_as_attachment( $file_arr, 0 );
+			$attachment_id = $this->save_file_as_attachment( $file_arr, 0, $generate_metadata );
 			if ( ! is_wp_error( $attachment_id ) ) {
 				$file_url = wp_get_attachment_url( $attachment_id );
 			} else {
@@ -517,10 +532,26 @@ abstract class C2P_Post_Mapper extends C2P_Post_Mapper_Admin {
 				$this->cf7_key
 			);
 
-			update_post_meta( $post_id, $post_field, $file_url );
+			add_post_meta( $post_id, $post_field, $file_url );
 		}
 	}
-	
+	/**
+	 * Expand array of arrays into a single array of file paths
+	 */
+	private function expand_file_arrays($files){
+		if( is_array($files) && is_array( reset( $files ) ) ){
+			$fs = array();
+			foreach($files as $path){
+				if( is_array( $path ) && is_array( reset($path) ) ){
+					$fs = array_merge( $fs, $this->expand_file_arrays($path) );
+				}else{
+					$fs[] = $path[0];
+				}
+			}
+			$files = $fs;
+		}
+		return $files;
+	}
 	/**
 	 * Process taxonomy fields mapping.
 	 *
@@ -639,12 +670,13 @@ abstract class C2P_Post_Mapper extends C2P_Post_Mapper_Admin {
 	 *
 	 * Copies the CF7 uploaded file to the WordPress uploads folder as a media attachment post.
 	 *
-	 * @since 6.0.1
+	 * @since 7.2.0
 	 * @param array  $file_arr File array containing the filename and path.
 	 * @param int    $post_id  The parent post ID to which to attach the media.
+	 * @param bool   $generate_metadata flag to generate metasata for uploaded attachments, false by default, can be changed with a filter.
 	 * @return int|WP_Error Attachment ID or WP_Error on failure.
 	 */
-	private function save_file_as_attachment( $file_arr, $post_id ) {
+	private function save_file_as_attachment( $file_arr, $post_id, $generate_metadata ) {
 		
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -727,7 +759,7 @@ abstract class C2P_Post_Mapper extends C2P_Post_Mapper_Admin {
 		// Save the attachment.
 		$attachment_id = wp_insert_attachment( $attachment, $new_file, $post_id, true );
 
-		if ( ! is_wp_error( $attachment_id ) ) {
+		if ( $generate_metadata && ! is_wp_error( $attachment_id )  ) {
 			wp_update_attachment_metadata(
 				$attachment_id,
 				wp_generate_attachment_metadata( $attachment_id, $new_file )

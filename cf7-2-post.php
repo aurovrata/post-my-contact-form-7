@@ -1,9 +1,16 @@
 <?php
 /**
+ * The plugin bootstrap file
+ *
+ * @link              http://digital-tiff.in
+ * @since             1.0.0
+ * @package           Cf7_2_Post
+ *
+ * @wordpress-plugin
  * Plugin Name:       Post My CF7 Form
  * Plugin URI:        https://digital-tiff.in
  * Description:       Map Contact Form 7 forms to custom posts.
- * Version:           7.1.0
+ * Version:           7.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Aurovrata V.

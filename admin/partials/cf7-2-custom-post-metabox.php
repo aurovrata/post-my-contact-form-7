@@ -32,7 +32,7 @@ if ( is_array( $mapped_fields ) ) {
 			</label>
 			<div class="field-value-display">
 				<?php
-				$value = get_post_meta( $post->ID, $post_field, true );
+				$value = get_post_meta( $post->ID, $post_field, false );
 				cf72post_render_meta_field_value( $value, $post_field );
 				?>
 			</div>

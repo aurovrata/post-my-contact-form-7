@@ -501,7 +501,7 @@ abstract class C2P_Post_Mapper_Admin {
 	 */
 	private function build_taxonomy_array( $slug, $system_tax ) {
 		$source = get_post_meta( $this->cf7_post_id, 'cf7_2_post_map_taxonomy_source-' . $slug, true );
-		
+
 		if ( ! $source ) {
 			return $this->build_legacy_taxonomy_array( $slug );
 		}

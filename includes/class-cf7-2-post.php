@@ -280,9 +280,9 @@ class Cf7_2_Post {
 		$this->loader->add_action( 'save_post_' . $post_type, $plugin_admin, 'save_quick_custompost', 10, 2 );
 
 		// Metabox for factory posts.
-		if ( 'factory' === $source ) {
+		// if ( 'factory' === $source ) {
 			$this->loader->add_action( 'add_meta_boxes_' . $post_type, $plugin_admin, 'custom_post_metabox' );
-		}
+		// }
 
 		// Action for registering mapped post.
 		$this->loader->add_action(

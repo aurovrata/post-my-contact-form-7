@@ -14,22 +14,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Ensure variables are defined.
-$source        = isset( $source ) ? $source : 'custom';
-$post_mapper   = isset( $post_mapper ) ? $post_mapper : null;
-$factory       = isset( $factory ) ? $factory : null;
+$source      = isset( $source ) ? $source : 'custom';
+$post_mapper = isset( $post_mapper ) ? $post_mapper : null;
+$factory     = isset( $factory ) ? $factory : null;
 
 if ( empty( $post_mapper ) || empty( $factory ) ) {
 	return;
 }
 
 $mapped_fields = $post_mapper->get_mapped_meta_fields();
+
 foreach ( $mapped_fields as $cf7_field => $post_field ) :
 	?>
 	<li>
 		<div class="post-meta-field cf7-2-post-field">
 			<div class="post-field-name">
 				<?php if ( 'system' === $source ) : ?>
-					<?php echo wp_kses( $factory->get_metafield_menu( $post_mapper->get( 'type' ), $post_field ), $factory::$allowed_html ); ?>
+					<?php 
+						echo wp_kses( $factory->get_metafield_menu( $post_mapper->get( 'type' ), $post_field ), $factory::$allowed_html ); ?>
 				<?php else : ?>
 					<input 
 						name="cf7_2_post_map_meta-<?php echo esc_attr( $post_field ); ?>" 

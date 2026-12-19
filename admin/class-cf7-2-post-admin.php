@@ -635,7 +635,7 @@ class Cf7_2_Post_Admin {
 	public function show_custom_post_metabox( $post ) {
 		$path        = apply_filters( 'cf7_2_post_mapped_post_metabox', '', $post->post_type );
 		$factory     = c2p_get_factory();
-		$cf7_post_id = $factory->is_mapped_post_types( $post->post_type, 'factory' );
+		$cf7_post_id = $factory->is_mapped_post_types( $post->post_type );
 		if ( false === $cf7_post_id ) {
 			echo '<em>This post is not mapped to a cf7 form</em>';
 			return;

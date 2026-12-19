@@ -4,8 +4,8 @@ Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_i
 Tags: contact form 7, contact form 7 extension, form to post, contact form 7 module 
 Requires at least: 4.7
 Requires PHP: 5.6
-Tested up to: 7.0.1
-Stable tag: 7.1.0
+Tested up to: 7.2.0
+Stable tag: 7.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -590,6 +590,10 @@ The following have contributed to bug fixes, documentation, and/or translations 
 As of now there is no special upgrade notes, simply  follow the normal plugin update process.
 
 == Change Log ==
+= 7.2.0 =
+* fixed file field mappings issue due to CF7 plugin evolution.
+* multi-files upload from tables or tabs are now stored as non-unique meta fields rather than serialised arrays.
+* added filter `c2p_upload_image_genetate_metadata` to stop metadata creation for uploaded attachments by default.
 = 7.1.0 =
 * skip prefill of file fields.
 * introduction of filter `c2p_prefill_form_file_field` for users to circumvent default behaviour.

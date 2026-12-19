@@ -259,13 +259,13 @@ if ( ! class_exists( 'CF7SG_WP_Post_Table' ) ) {
 		public function add_cf7_sub_menu() {
 
 			$hook = add_submenu_page(
-				'wpcf7',
+				'wpcf7-dashboard',
 				__( 'Edit Contact Form', 'contact-form-7' ),
 				__( 'Contact Forms', 'contact-form-7' ),
 				'wpcf7_read_contact_forms',
 				'edit.php?post_type=wpcf7_contact_form'
 			);
-			remove_submenu_page( 'wpcf7', 'wpcf7' );
+			// remove_submenu_page( 'wpcf7', 'wpcf7' );
 		}
 
 		/**
@@ -277,14 +277,14 @@ if ( ! class_exists( 'CF7SG_WP_Post_Table' ) ) {
 		public function change_cf7_submenu_order( $menu_ord ) {
 			global $submenu;
 			// Enable the next line to see all menu orders.
-			if ( ! isset( $submenu['wpcf7'] ) ) {
+			if ( ! isset( $submenu['wpcf7-dashboard'] ) ) {
 				return $menu_ord;
 			}
 			if ( is_network_admin() ) {
 				return $menu_ord;
 			}
 			$arr = array();
-			foreach ( $submenu['wpcf7'] as $menu ) {
+			foreach ( $submenu['wpcf7-dashboard'] as $menu ) {
 				switch ( $menu[2] ) {
 					case 'cf7_post': // do nothing, we hide this submenu.
 						$arr[] = $menu;
@@ -298,7 +298,7 @@ if ( ! class_exists( 'CF7SG_WP_Post_Table' ) ) {
 						break;
 				}
 			}
-			$submenu['wpcf7'] = $arr;
+			$submenu['wpcf7-dashboard'] = $arr;
 			return $menu_ord;
 		}
 		/**

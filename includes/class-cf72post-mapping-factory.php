@@ -259,7 +259,7 @@ class CF72Post_Mapping_Factory {
 		$slug = isset( $form ) ? $form->post_name : 'undefined';
 
 		$mapper = new C2P_Custom_Post_Mapper( $cf7_post_id, $this );
-		$mapper->cf7_key = $post_type;
+		$mapper->cf7_key = cf7sg_get_form_key( $cf7_post_id );
 		$mapper->init_default( $slug, $singular_name, $plural_name );
 		
 		return $mapper;
@@ -1732,17 +1732,19 @@ class CF72Post_Mapping_Factory {
 
 		if ( empty( $selected_field ) ) {
 			$disabled = ' disabled="true"';
+		} else {
+			$input = $selected_field;
 		}
 
 		if ( false !== $metas ) {
 			$select = '<option value="">' . esc_html__( 'Select a field', 'post-my-contact-form-7' ) . '</option>' . PHP_EOL;
-			
+
 			foreach ( $metas as $row ) {
 				if ( empty( trim( $row->meta_key ) ) ) {
 					continue;
 				}
 
-				if ( $this->should_skip_meta_key( $row->meta_key, $post_type ) ) {
+				if ( $this->is_admin_meta_key( $row->meta_key, $post_type ) ) {
 					continue;
 				}
 
@@ -1758,23 +1760,21 @@ class CF72Post_Mapping_Factory {
 
 			if ( $has_fields ) {
 				$display = ' display-none';
-				$input   = 'custom_meta_key';
-				
-				if ( ! empty( $selected_field ) && ! $found_existing ) {
-					$input = $selected_field;
-					$disabled = ' disabled="true"';
-					$display_select = ' display-none';
-					$display = '';
-				}
-
-				$select .= '<option value="cf72post-custom-meta-field">' . 
-					esc_html__( 'Custom field', 'post-my-contact-form-7' ) . '</option>' . PHP_EOL;
-				$select = '<select' . $disabled . ' class="existing-fields' . $display_select . '">' . 
-					PHP_EOL . $select . '</select>' . PHP_EOL;
-				$html .= $select;
 			}
 
-			$html .= '<input class="cf7-2-post-map-label-custom' . $display . '" type="text" value="' . 
+			if ( ! empty( $selected_field ) && ! $found_existing ) {
+				$disabled       = ' disabled="true"';
+				$display_select = ' display-none';
+				$display        = '';
+			}
+
+			$select .= '<option value="cf72post-custom-meta-field">' . 
+				esc_html__( 'Custom field', 'post-my-contact-form-7' ) . '</option>' . PHP_EOL;
+			$select  = '<select' . $disabled . ' class="existing-fields' . $display_select . '">' . 
+				PHP_EOL . $select . '</select>' . PHP_EOL;
+			$html   .= $select;
+
+			$html .= '<input class="cf7-2-post-map-label-custom' . $display . '" type="text" value="' .
 				esc_attr( $input ) . '" ' . ( empty( $display ) ? '' : 'disabled ' ) . '/>' . PHP_EOL;
 		}
 
@@ -1789,7 +1789,7 @@ class CF72Post_Mapping_Factory {
 	 * @param string $post_type Post type.
 	 * @return bool True if should skip.
 	 */
-	private function should_skip_meta_key( $meta_key, $post_type ) {
+	private function is_admin_meta_key( $meta_key, $post_type ) {
 		if ( 0 !== strpos( $meta_key, '_' ) ) {
 			return false;
 		}
